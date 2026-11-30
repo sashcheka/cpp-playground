@@ -13,22 +13,6 @@ struct Job {
     }
 };
 
-struct TrackedJob {
-    int id;
-    inline static int copies = 0;
-    inline static int moves = 0;
-
-    TrackedJob(int id) : id(id) {};
-
-    TrackedJob(const TrackedJob& other) : id(other.id) {
-        copies++;
-    }
-
-    TrackedJob(TrackedJob&& other) noexcept : id(other.id) {
-        moves++;
-    }
-};
-
 class JobQueue {
 public:
     JobQueue() = default;
@@ -69,6 +53,25 @@ private:
     std::vector<Job> queue_;
 };
 
+struct TrackedJob {
+    int id;
+    inline static int copies = 0;
+    inline static int moves = 0;
+
+    TrackedJob(int id) : id(id) {};
+
+    TrackedJob(const TrackedJob& other) : id(other.id) {
+        copies++;
+        if (copies == 2) {
+            throw std::runtime_error("THROW");
+        }
+    }
+
+    TrackedJob(TrackedJob&& other) : id(other.id) {
+        moves++;
+    }
+};
+
 int main() {
     JobQueue jq;
     jq.Print();
@@ -86,17 +89,45 @@ int main() {
     std::cout << "\n";
 
     std::vector<TrackedJob> tjv;
+    tjv.reserve(3);
+
     tjv.emplace_back(10);
     tjv.emplace_back(20);
     tjv.emplace_back(30);
-    tjv.emplace_back(40);
-    tjv.emplace_back(50);
-    tjv.emplace_back(60);
-    tjv.emplace_back(70);
-    tjv.emplace_back(80);
+
+    std::cout << "BEFORE" << "\n";
+    std::cout << "Size: " << tjv.size() << "\n";
+    std::cout << "Capacity: " << tjv.capacity() << "\n";
 
     std::cout << "Copies: " << TrackedJob::copies << "\n";
     std::cout << "Moves: " << TrackedJob::moves << "\n";
+
+    std::cout << "IDs: " << "\n";
+    for (TrackedJob& job : tjv) {
+        std::cout << job.id << " ";
+    }
+    std::cout << "\n";
+
+    try {
+        std::cout << "\n";
+        tjv.reserve(tjv.capacity() + 1);
+    } catch (const std::exception& e) {
+        std::cout << e.what() << "\n";
+    }
+
+    std::cout << "\n";
+    std::cout << "AFTER" << "\n";
+    std::cout << "Size: " << tjv.size() << "\n";
+    std::cout << "Capacity: " << tjv.capacity() << "\n";
+
+    std::cout << "Copies: " << TrackedJob::copies << "\n";
+    std::cout << "Moves: " << TrackedJob::moves << "\n";
+
+    std::cout << "IDs: " << "\n";
+    for (TrackedJob& job : tjv) {
+        std::cout << job.id << " ";
+    }
+    std::cout << "\n";
 
     return 0;
 }
