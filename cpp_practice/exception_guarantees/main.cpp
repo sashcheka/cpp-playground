@@ -60,15 +60,12 @@ struct TrackedJob {
 
     TrackedJob(int id) : id(id) {};
 
-    TrackedJob(const TrackedJob& other) : id(other.id) {
-        copies++;
-        if (copies == 2) {
-            throw std::runtime_error("THROW");
-        }
-    }
-
     TrackedJob(TrackedJob&& other) : id(other.id) {
         moves++;
+        if (moves == 2) {
+            throw std::runtime_error("THROW");
+        }
+        other.id = -1;
     }
 };
 
