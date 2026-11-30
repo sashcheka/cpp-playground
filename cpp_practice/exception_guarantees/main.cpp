@@ -13,6 +13,22 @@ struct Job {
     }
 };
 
+struct TrackedJob {
+    int id;
+    inline static int copies = 0;
+    inline static int moves = 0;
+
+    TrackedJob(int id) : id(id) {};
+
+    TrackedJob(const TrackedJob& other) : id(other.id) {
+        copies++;
+    }
+
+    TrackedJob(TrackedJob&& other) noexcept : id(other.id) {
+        moves++;
+    }
+};
+
 class JobQueue {
 public:
     JobQueue() = default;
@@ -65,6 +81,22 @@ int main() {
 
     if (jq.AppendBatch({60})) {};
     jq.Print();
+
+
+    std::cout << "\n";
+
+    std::vector<TrackedJob> tjv;
+    tjv.emplace_back(10);
+    tjv.emplace_back(20);
+    tjv.emplace_back(30);
+    tjv.emplace_back(40);
+    tjv.emplace_back(50);
+    tjv.emplace_back(60);
+    tjv.emplace_back(70);
+    tjv.emplace_back(80);
+
+    std::cout << "Copies: " << TrackedJob::copies << "\n";
+    std::cout << "Moves: " << TrackedJob::moves << "\n";
 
     return 0;
 }
